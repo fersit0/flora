@@ -14,12 +14,18 @@ function conLigas(ligas: Record<string, string>): string {
 }
 
 describe('las ligas de la semana', () => {
-  it('dice qué bloques abren cada liga, en el orden de la semana', () => {
+  it('dice de qué categoría es cada liga, en el orden de la semana', () => {
     const ligas = ligasDeLaSemana(lee(ejemplo))
     expect(ligas).toEqual([
-      { clave: 'planeador', bloques: ['crear lo mío', 'subir videos'], valor: 'https://example.com/' },
-      { clave: 'correo', bloques: ['correos'], valor: 'message://' },
+      { clave: 'planeador', nombre: 'crear lo mío · subir videos', valor: 'https://example.com/' },
+      { clave: 'correo', nombre: 'correos', valor: 'message://' },
     ])
+  })
+
+  it('con el nombre que ella le puso a la categoría', () => {
+    const s = lee(ejemplo)
+    const renombrada = { ...s, categorias: s.categorias.map((c) => (c.id === 'planeador' ? { ...c, nombre: 'mi planeador' } : c)) }
+    expect(ligasDeLaSemana(renombrada)[0]).toMatchObject({ clave: 'planeador', nombre: 'mi planeador' })
   })
 
   it('una liga que ningún bloque abre no se enlista', () => {

@@ -1,56 +1,64 @@
-// La hoja de un espacio: sube al tocar un bloque. Arriba, su nombre, los días en que toca,
-// el detalle del bloque que tocó y la línea "por cada cosa"; adentro, sus pendientes,
-// su lista de contenidos o sus ideas.
+// La hoja de una categoría: sube al tocar uno de sus bloques. Arriba, su nombre, los días en que
+// toca, el detalle del bloque que tocó y su línea ("lunes grabo, miércoles edito"), que en su
+// semana se toca para cambiarla; adentro, sus pendientes, su lista de contenidos o sus ideas.
 
 import { Contenidos } from '../componentes/Contenidos'
 import { HojaQueSube } from '../componentes/HojaQueSube'
 import { Ideas } from '../componentes/Ideas'
 import { Pendientes } from '../componentes/Pendientes'
+import { ResumenEditable } from '../componentes/ResumenEditable'
 import { useEspacio } from '../componentes/useEspacio'
 import type { Guardado } from '../datos/guardado'
-import { diasDeEspacio, resumenDeEspacio, type Espacio, type Semana } from '../logic/semana'
+import { diasDeCategoria, type Categoria, type Semana, type TipoHoja } from '../logic/semana'
 
 interface Props {
   semana: Semana
-  espacio: Espacio
+  categoria: Categoria
+  /** Qué hoja es: solo pendientes, pendientes y contenidos, o ideas */
+  tipo: TipoHoja
   /** El detalle del bloque que se tocó (por ejemplo "diseño de campañas") */
   detalle?: string
   guardado: Guardado
+  /** Guarda su línea; sin esto (en la semana de ejemplo) la línea solo se lee */
+  onResumen?: (texto: string) => void
   onCerrada: () => void
 }
 
-export function Hoja({ semana, espacio, detalle, guardado, onCerrada }: Props) {
-  const [datos, cambiar] = useEspacio(guardado, espacio.id)
-  const dias = diasDeEspacio(semana, espacio.id)
-  const resumen = resumenDeEspacio(semana, espacio)
+export function Hoja({ semana, categoria, tipo, detalle, guardado, onResumen, onCerrada }: Props) {
+  const [datos, cambiar] = useEspacio(guardado, categoria.id)
+  const dias = diasDeCategoria(semana, categoria.id)
   // Lo que lleva escrito en el campo, aparte en su semana y en la de ejemplo
-  const borrador = `${guardado.nombre}:${espacio.id}`
+  const borrador = `${guardado.nombre}:${categoria.id}`
 
   return (
     <HojaQueSube
       titulo={
         <>
-          {espacio.emoji && <span className="hoja-emoji">{espacio.emoji}</span>}
-          {espacio.nombre}
+          {categoria.emoji && <span className="hoja-emoji">{categoria.emoji}</span>}
+          {categoria.nombre}
         </>
       }
-      junto={dias.length > 0 && <span className={`pastilla color-${espacio.color}`}>{dias.join(' · ')}</span>}
+      junto={dias.length > 0 && <span className={`pastilla color-${categoria.color}`}>{dias.join(' · ')}</span>}
       debajo={
         <>
           {detalle && <p className="hoja-detalle">{detalle}</p>}
-          {resumen && <p className="hoja-resumen">{resumen}</p>}
+          {onResumen ? (
+            <ResumenEditable texto={categoria.resumen} onCambiar={onResumen} />
+          ) : (
+            categoria.resumen && <p className="hoja-resumen">{categoria.resumen}</p>
+          )}
         </>
       }
       onCerrada={onCerrada}
     >
       {() =>
         datos &&
-        (espacio.tipo === 'ideas' ? (
+        (tipo === 'ideas' ? (
           <Ideas datos={datos} cambiar={cambiar} borrador={borrador} />
         ) : (
           <>
-            <Pendientes datos={datos} cambiar={cambiar} nombre={espacio.nombre} borrador={borrador} />
-            {espacio.tipo === 'cliente' && <Contenidos datos={datos} cambiar={cambiar} />}
+            <Pendientes datos={datos} cambiar={cambiar} nombre={categoria.nombre} borrador={borrador} />
+            {tipo === 'cliente' && <Contenidos datos={datos} cambiar={cambiar} />}
           </>
         ))
       }

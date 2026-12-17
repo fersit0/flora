@@ -21,7 +21,7 @@ describe.skipIf(!hayPrivado)('su liga real', () => {
     const lectura = leerDatos(vuelta!)
     expect(lectura.ok, 'su semana no se pudo leer desde la liga').toBe(true)
     if (!lectura.ok) return
-    const clientes = lectura.semana.espacios.filter((e) => e.tipo === 'cliente')
+    const clientes = lectura.semana.categorias.filter((c) => c.abre !== null && 'hoja' in c.abre && c.abre.hoja === 'cliente')
     for (const [n, c] of clientes.entries()) {
       expect(lectura.hojas?.[c.id]?.contenidos.trim().length ?? 0, `el cliente ${n + 1} no trae su lista`).toBeGreaterThan(0)
     }

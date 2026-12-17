@@ -4,7 +4,7 @@
 // aquí no se escribe ninguno.
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -12,6 +12,12 @@ const raiz = join(import.meta.dirname, '..')
 const rutaSemana = join(raiz, 'privado', 'semana.json')
 const rutaContenido = join(raiz, 'privado', 'CONTENIDO.md')
 const hayPrivado = existsSync(rutaSemana)
+/** Sus respaldos (su semana y todo lo que escribió en sus hojas) */
+const rutasRespaldo = hayPrivado
+  ? readdirSync(join(raiz, 'privado'))
+      .filter((f) => /^respaldo-.*\.json$/.test(f))
+      .map((f) => join(raiz, 'privado', f))
+  : []
 
 /** Todos los textos de un JSON, recorriéndolo completo */
 function textos(x: unknown, fuera: Set<string> = new Set(['titulo'])): string[] {
@@ -24,7 +30,11 @@ function textos(x: unknown, fuera: Set<string> = new Set(['titulo'])): string[] 
 
 /** Frases y nombres propios de su semana y de sus listas que no deben aparecer en ningún lado */
 function loQueNoDebeSalir(): string[] {
-  const suyo = textos(JSON.parse(readFileSync(rutaSemana, 'utf8')))
+  // Su semana y sus respaldos; lo escrito en varios renglones (sus listas) cuenta renglón por renglón
+  const suyo = [rutaSemana, ...rutasRespaldo]
+    .flatMap((ruta) => textos(JSON.parse(readFileSync(ruta, 'utf8'))))
+    .flatMap((t) => t.split('\n'))
+    .filter((t) => !/^Semana \d+$/.test(t.trim()))
   // Frases de dos o más palabras (ej. el nombre largo de un bloque, un detalle)
   const frases = suyo.filter((t) => t.trim().includes(' ') && t.trim().length >= 8)
   // Nombres propios (4 letras o más): un nombre suelto con mayúscula, o una palabra

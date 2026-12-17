@@ -7,13 +7,13 @@ import type { CSSProperties } from 'react'
 import { Sol } from '../componentes/Sol'
 import { useAhora } from '../componentes/useAhora'
 import { horaTexto, huecos, type Lugar } from '../logic/editar'
-import { DIAS, direccionDeLiga, type Bloque, type Dia, type Semana, type TextoFinde } from '../logic/semana'
+import { DIAS, direccionDeLiga, type Bloque, type Categoria, type Dia, type Semana, type TextoFinde } from '../logic/semana'
 import { etiquetaHora, horaDecimal, lineaAhora, posicion, queDiaEs } from '../logic/tiempo'
 import { NOMBRE_FINDE, type DiaFinde } from './Finde'
 
-/** Lo que se abre en una hoja al tocarlo: un espacio, sábado o domingo, los ajustes, o (en modo edición) un bloque, un hueco o el texto de sábado o domingo */
+/** Lo que se abre en una hoja al tocarlo: la hoja de una categoría, sábado o domingo, los ajustes, o (en modo edición) un bloque, un hueco o el texto de sábado o domingo */
 export type QueAbre =
-  | { espacio: string; detalle?: string }
+  | { hoja: string; detalle?: string }
   | { finde: DiaFinde }
   | { ajustes: true }
   | { editar: Lugar }
@@ -38,6 +38,7 @@ export function Horario({ semana, onAbrir, tapado, editando = false, onListo }: 
   const { inicio, fin } = semana.horas
   const horas = Array.from({ length: fin - inicio + 1 }, (_, i) => inicio + i)
   const linea = lineaAhora(horaDecimal(ahora), inicio, fin)
+  const categorias = new Map(semana.categorias.map((c) => [c.id, c]))
 
   return (
     <main
@@ -91,7 +92,8 @@ export function Horario({ semana, onAbrir, tapado, editando = false, onListo }: 
                   <BloqueHorario
                     key={`${b.de}-${b.nombre}`}
                     bloque={b}
-                    liga={direccionDeLiga(semana, b.abre)}
+                    categoria={categorias.get(b.categoria)}
+                    liga={direccionDeLiga(semana, categorias.get(b.categoria)?.abre ?? null)}
                     inicio={inicio}
                     fin={fin}
                     onAbrir={onAbrir}
@@ -164,6 +166,8 @@ function FindeDia({ dia, texto, hoy, editando, onAbrir }: PropsFinde) {
 
 interface PropsBloque {
   bloque: Bloque
+  /** De qué es: de aquí salen su color y lo que abre */
+  categoria: Categoria | undefined
   /** A dónde lleva su liga, o null si no tiene */
   liga: string | null
   inicio: number
@@ -173,10 +177,10 @@ interface PropsBloque {
   onEditar?: () => void
 }
 
-function BloqueHorario({ bloque, liga, inicio, fin, onAbrir, onEditar }: PropsBloque) {
+function BloqueHorario({ bloque, categoria, liga, inicio, fin, onAbrir, onEditar }: PropsBloque) {
   const { arriba, alto } = posicion(bloque.de, bloque.a, inicio, fin)
   const estilo = { '--arriba': `${arriba}%`, '--alto': `${alto}%` } as CSSProperties
-  const clase = `bloque color-${bloque.color}`
+  const clase = `bloque color-${categoria?.color ?? 'papel'}`
   const contenido = (
     <>
       {bloque.emoji && <span className="emoji">{bloque.emoji}</span>}
@@ -194,10 +198,10 @@ function BloqueHorario({ bloque, liga, inicio, fin, onAbrir, onEditar }: PropsBl
 
   // Solo se puede tocar si abre algo: su hoja o su liga. Una liga sin dirección
   // y las comidas (llegan después) no se pueden tocar: nunca un botón que no hace nada.
-  const espacio = bloque.abre && 'espacio' in bloque.abre ? bloque.abre.espacio : null
-  if (espacio) {
+  if (categoria?.abre && 'hoja' in categoria.abre) {
+    const hoja = categoria.id
     return (
-      <button type="button" className={clase} style={estilo} onClick={() => onAbrir({ espacio, detalle: bloque.detalle })}>
+      <button type="button" className={clase} style={estilo} onClick={() => onAbrir({ hoja, detalle: bloque.detalle })}>
         {contenido}
       </button>
     )

@@ -7,47 +7,38 @@ import {
   huecos,
   ponerBloque,
   textoDeSemana,
-  tipoDeBloque,
-  tiposDeBloque,
   type Cambio,
 } from './editar'
-import { leerSemana } from './semana'
+import { categoriaDe, leerSemana } from './semana'
 
 const semana = semanaDeEjemplo()
 
 /** Lo que hay hoy en ese lugar, como punto de partida para cambiarlo */
 function cambioDe(dia: 'lun' | 'mar' | 'mié' | 'jue' | 'vie', indice: number, mas: Partial<Cambio> = {}): Cambio {
   const b = semana.dias[dia][indice]
-  return { nombre: b.nombre, emoji: b.emoji, detalle: b.detalle, tipo: tipoDeBloque(b), dia, de: b.de, a: b.a, ...mas }
+  return { nombre: b.nombre, emoji: b.emoji, detalle: b.detalle, categoria: b.categoria, dia, de: b.de, a: b.a, ...mas }
 }
-
-describe('de qué es cada bloque', () => {
-  it('salen de su semana, con nombres que ella reconoce', () => {
-    const tipos = tiposDeBloque(semana)
-    const etiqueta = (clave: string) => tipos.find((t) => t.clave === clave)?.etiqueta
-    expect(etiqueta('espacio:agencia')).toBe('Agencia Nube')
-    expect(etiqueta('espacio:velas')).toBe('Velas Marea')
-    expect(etiqueta('comida:cena')).toBe('cena')
-    expect(etiqueta('nada:papel')).toBe('para mí')
-    expect(etiqueta('nada:rayado')).toBe('pendientes sueltos')
-    expect(etiqueta('liga:planeador')).toBe('crear lo mío · subir videos')
-    // Cada tipo una sola vez
-    expect(new Set(tipos.map((t) => t.clave)).size).toBe(tipos.length)
-  })
-})
 
 describe('cambiar un bloque', () => {
   it('el nombre y el emoji; lo demás se queda', () => {
     const r = ponerBloque(semana, { dia: 'lun', indice: 0 }, cambioDe('lun', 0, { nombre: 'yoga', emoji: '🧘' }))
     expect(r.ok).toBe(true)
     if (!r.ok) return
-    expect(r.semana.dias.lun[0]).toMatchObject({ nombre: 'yoga', nombreLargo: 'yoga', emoji: '🧘', de: 8, a: 9, color: 'papel' })
+    expect(r.semana.dias.lun[0]).toMatchObject({ nombre: 'yoga', nombreLargo: 'yoga', emoji: '🧘', de: 8, a: 9, categoria: 'para-mi' })
     expect(r.semana.dias.mar).toBe(semana.dias.mar)
   })
 
-  it('de qué es: cambia su color y lo que abre', () => {
-    const r = ponerBloque(semana, { dia: 'lun', indice: 0 }, cambioDe('lun', 0, { tipo: 'espacio:velas' }))
-    expect(r.ok && r.semana.dias.lun[0]).toMatchObject({ color: 'rosa', abre: { espacio: 'velas' } })
+  it('de qué es: toma el color y lo que abre de su categoría', () => {
+    const r = ponerBloque(semana, { dia: 'lun', indice: 0 }, cambioDe('lun', 0, { categoria: 'velas' }))
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.semana.dias.lun[0].categoria).toBe('velas')
+    expect(categoriaDe(r.semana, r.semana.dias.lun[0].categoria)).toMatchObject({ color: 'rosa', abre: { hoja: 'cliente' } })
+  })
+
+  it('una categoría que no existe no se puede escoger', () => {
+    const r = ponerBloque(semana, { dia: 'lun', indice: 0 }, cambioDe('lun', 0, { categoria: 'no-existe' }))
+    expect(r).toEqual({ ok: false, motivo: 'escoge de qué es.' })
   })
 
   it('la hora y el día: se acomoda en orden', () => {
@@ -84,7 +75,7 @@ describe('cambiar un bloque', () => {
 
 describe('agregar y borrar', () => {
   it('agregar un bloque en un hueco', () => {
-    const r = ponerBloque(semana, null, { nombre: 'leer', emoji: '📖', detalle: '', tipo: 'nada:papel', dia: 'lun', de: 19, a: 20 })
+    const r = ponerBloque(semana, null, { nombre: 'leer', emoji: '📖', detalle: '', categoria: 'para-mi', dia: 'lun', de: 19, a: 20 })
     expect(r.ok && r.semana.dias.lun.map((b) => b.nombre)).toEqual(['caminar', 'Agencia', 'comida', 'Agencia', 'grabar Velas', 'leer', 'cena'])
   })
 

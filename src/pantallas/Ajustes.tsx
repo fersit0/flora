@@ -5,12 +5,12 @@
 // teléfono, aquí la pega; con ?demo=1, solo lleva de regreso a su semana.
 
 import { useEffect, useState } from 'react'
+import { CampoLiga } from '../componentes/CampoLiga'
 import { copiarTexto } from '../componentes/copiar'
 import { HojaQueSube } from '../componentes/HojaQueSube'
 import { PegarTexto } from '../componentes/PegarTexto'
-import { useAlIrse } from '../componentes/Renglon'
 import type { Guardado } from '../datos/guardado'
-import { ligasDeLaSemana, type LigaDeSemana } from '../logic/ligas'
+import { ligasDeLaSemana } from '../logic/ligas'
 import { armarRespaldo } from '../logic/respaldo'
 import type { Semana } from '../logic/semana'
 
@@ -162,55 +162,10 @@ function DeSuSemana({ semana, textoSemana, guardado, onPegar, onLiga, onEditar, 
           <h3 className="seccion-titulo">mis ligas</h3>
           <p className="nota">pega la liga y el bloque la abre.</p>
           {ligas.map((liga) => (
-            <LigaCampo key={liga.clave} liga={liga} onGuardar={(valor) => onLiga(liga.clave, valor)} />
+            <CampoLiga key={liga.clave} etiqueta={liga.nombre} valor={liga.valor} onGuardar={(valor) => onLiga(liga.clave, valor)} />
           ))}
         </section>
       )}
     </>
-  )
-}
-
-/**
- * Una liga: los bloques que la abren y el campo para pegarla. Se guarda al salir del campo
- * o al irse a otra app (iOS puede cerrar Flora sin avisar).
- */
-function LigaCampo({ liga, onGuardar }: { liga: LigaDeSemana; onGuardar: (valor: string) => Promise<boolean> }) {
-  const [texto, setTexto] = useState(liga.valor)
-  const [fallo, setFallo] = useState(false)
-
-  async function guardar() {
-    if (texto.trim() === liga.valor.trim()) return
-    setFallo(!(await onGuardar(texto)))
-  }
-  useAlIrse(guardar)
-
-  return (
-    <div className="liga">
-      <label>
-        {/* Si no sirve, lo dice aquí mismo, en lugar del nombre: así nada se mueve */}
-        <span className="etiqueta" aria-live="polite">
-          {fallo ? 'esa liga no la pude leer.' : liga.bloques.join(' · ')}
-        </span>
-        <input
-          aria-label={liga.bloques.join(' · ')}
-          className="campo"
-          type="url"
-          inputMode="url"
-          value={texto}
-          placeholder="pega aquí la liga"
-          autoCapitalize="off"
-          autoCorrect="off"
-          autoComplete="off"
-          spellCheck={false}
-          enterKeyHint="done"
-          onChange={(e) => {
-            setTexto(e.target.value)
-            setFallo(false)
-          }}
-          onBlur={guardar}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        />
-      </label>
-    </div>
   )
 }

@@ -23,14 +23,20 @@ Definidos como variables en un solo archivo CSS.
 | `--sol` | `#EFC24A` | bloques del otro cliente, el solecito |
 | `--marfil` | `#FAF5E6` | fondo de la app y de las hojas |
 | `--papel` | `#FFFDF6` | bloques "para mí", campos de texto |
+| `--lavanda` | `#C7B5E6` | para sus categorías nuevas |
+| `--cielo` | `#AFCFEA` | para sus categorías nuevas |
+| `--durazno` | `#F3BC96` | para sus categorías nuevas |
+| `--menta` | `#B3DDC2` | para sus categorías nuevas |
 
 Texto sobre cada color (ya revisado que se lee):
 
 - sobre pistache `#3C4619`, sobre rosa `#57152E`, sobre sol `#553C00`, sobre vino `--marfil`, sobre papel `--vino`.
+- sobre lavanda `#3B2560`, sobre cielo `#1A3854`, sobre durazno `#5A290B`, sobre menta `#1B472E` (todos pasan de 6.9 de contraste).
 
 Reglas:
 
 - Cada color significa una responsabilidad. No se usa un color de responsabilidad para adornar.
+- El color es de la categoría ("de qué es"), no de cada bloque: ella lo escoge y todos sus bloques lo llevan.
 - Los bloques "para mí" son papel con un borde fino vino al 22%.
 - El bloque de pendientes sueltos es transparente con borde y rayas diagonales muy suaves.
 - Sin rojo de error, sin verde de éxito. Lo hecho se ve con el círculo relleno vino y el texto tachado a media opacidad.
@@ -111,6 +117,7 @@ Nombres cortos: máximo dos renglones de unos 10 caracteres. Si un nombre no cab
 - Se cierra tocando fuera, jalando el asa hacia abajo o con el gesto de atrás.
 - Esquinas superiores de 28 px. Fondo marfil. Velo vino oscuro al 38%.
 - La pastilla junto al título dice en qué días toca esa responsabilidad, con su color.
+- La línea bajo el título (qué toca cada día) se toca para cambiarla: se vuelve un campo papel con orilla vino al 40% que crece con el texto. Si no tiene, dice en olivo "+ anota qué toca cada día…".
 - Renglón: círculo de 22 px, texto, y a la derecha la fecha en olivo. Separador punteado.
 - El campo para agregar se queda visible arriba del teclado cuando escribe.
 - Adentro de la hoja sí se desliza si la lista es larga. La regla de no deslizar es de la pantalla principal.
@@ -125,11 +132,19 @@ Nombres cortos: máximo dos renglones de unos 10 caracteres. Si un nombre no cab
 - Si algo no queda (no cabe el nombre, se encima con otro bloque), una frase debajo, en vino y sin rojo: "ese nombre no cabe en el bloque: prueba uno más corto.", "se encima con «comida».". Su lugar ya está apartado, así que nada se mueve.
 - Borrar pide un segundo toque: "borrar este bloque" → "toca otra vez para borrarlo".
 
+### Sus categorías
+
+- En la hoja de un bloque, a la derecha de "de qué es" va "editar" en olivo, y al final de las opciones "+ nueva" con orilla punteada.
+- Todo pasa en la misma hoja, sin abrir otra: "editar" cambia lo de adentro a "mis categorías" y "listo" regresa a donde estaba.
+- "mis categorías": un renglón por categoría con su punto de color, su emoji y nombre, y abajo en olivo lo que abre ("abre pendientes", "abre una liga", "no abre nada", "una comida"). Al final, "+ nueva".
+- Una categoría: emoji y nombre en un renglón, "color" con las diez muestras redondas de 44 px (la escogida lleva un anillo vino), "qué abre" como opciones redondas y, si abre una liga, el campo para pegarla. "borrar esta categoría" solo aparece si ningún bloque la usa y su hoja está vacía, y pide un segundo toque ("toca otra vez para borrarla"). Si su hoja tiene algo, en su lugar va una nota en olivo: "su hoja tiene cosas anotadas, por eso no se borra."
+- Cada cambio se guarda solo y se ve al momento en el horario, atrás de la hoja. Si el nombre no sirve, una frase debajo, en vino: "ponle un nombre.", "ya tienes una que se llama «Café Lirio»." Si el teléfono no dejó guardar: "no lo pude guardar: intenta otra vez."
+
 ## Voz de los textos
 
 - Primera persona y minúsculas, como su imagen: "mi semana", "lo mío", "a mi ritmo".
 - Corto y cálido. Nunca una orden, nunca una cuenta de lo que falta.
-- Campo vacío: "+ escribe un pendiente…", "+ anota una idea…".
+- Campo vacío: "+ escribe un pendiente…", "+ anota una idea…", "+ anota qué toca cada día…".
 - Lista vacía: "aquí van tus pendientes de Nombre ☆". Sin "no tienes nada".
 - Error al pegar datos: "ese texto no lo pude leer. Tu semana sigue igual."
 - Respaldo copiado: "copiado ☆ pégalo en tu WhatsApp".

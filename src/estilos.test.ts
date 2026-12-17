@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { COLORES } from './logic/semana'
 
 const css = readFileSync(join(import.meta.dirname, 'estilos.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const raiz = css.slice(css.indexOf(':root'), css.indexOf('}', css.indexOf(':root')) + 1)
@@ -47,6 +48,36 @@ describe('un solo sistema de diseño', () => {
         expect(paradas[i][0], cuerpo).toBe(paradas[i - 1].at(-1))
       }
     }
+  })
+})
+
+describe('los colores de sus categorías', () => {
+  /** El valor de una variable de color de :root */
+  const valor = (nombre: string) => raiz.match(new RegExp(`--${nombre}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1]
+  const luz = (hex: string) => {
+    const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+  }
+  const contraste = (a: string, b: string) => {
+    const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m)
+    return (x + 0.05) / (y + 0.05)
+  }
+
+  it('cada color que ella puede escoger tiene su clase, con fondo y letra', () => {
+    for (const color of COLORES) {
+      const regla = reglas(fuera).find(([sel]) => sel.length === 1 && sel[0] === `.color-${color}`)
+      expect(regla, color).toBeDefined()
+      expect(regla![1], color).toMatch(/background:/)
+      expect(regla![1], color).toMatch(/(?:^|;|\s)color:/)
+    }
+  })
+
+  it('la letra sobre cada color de bloque se lee (contraste de 4.5 o más)', () => {
+    for (const color of ['rosa', 'pistache', 'sol', 'lavanda', 'cielo', 'durazno', 'menta']) {
+      expect(contraste(valor(color)!, valor(`texto-${color}`)!), color).toBeGreaterThanOrEqual(4.5)
+    }
+    expect(contraste(valor('vino')!, valor('marfil')!)).toBeGreaterThanOrEqual(4.5)
   })
 })
 

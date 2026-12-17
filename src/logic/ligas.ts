@@ -1,27 +1,26 @@
-// Las ligas de su semana: cuáles hay y qué bloques las usan, y cambiarlas desde los ajustes
+// Las ligas de su semana: cuáles hay y de qué categoría son, y cambiarlas desde los ajustes
 // (así ella misma pega la liga de su planeador). Viven en el texto de su semana.
 
 import { DIAS, direccionValida, type Semana } from './semana'
 
 export interface LigaDeSemana {
   clave: string
-  /** Los nombres de los bloques que la abren, en el orden de la semana */
-  bloques: string[]
+  /** El nombre de la categoría que la abre */
+  nombre: string
   valor: string
 }
 
-/** Las ligas que abre algún bloque, en el orden en que aparecen de lunes a viernes. */
+/** Las ligas que abre algún bloque (por su categoría), en el orden en que aparecen de lunes a viernes. */
 export function ligasDeLaSemana(semana: Semana): LigaDeSemana[] {
-  const porClave = new Map<string, string[]>()
+  const ligas = new Map<string, LigaDeSemana>()
   for (const dia of DIAS) {
     for (const b of semana.dias[dia]) {
-      if (b.abre === null || !('liga' in b.abre)) continue
-      const nombres = porClave.get(b.abre.liga) ?? []
-      if (!nombres.includes(b.nombre)) nombres.push(b.nombre)
-      porClave.set(b.abre.liga, nombres)
+      const c = semana.categorias.find((x) => x.id === b.categoria)
+      if (!c || c.abre === null || !('liga' in c.abre) || ligas.has(c.abre.liga)) continue
+      ligas.set(c.abre.liga, { clave: c.abre.liga, nombre: c.nombre, valor: semana.ligas[c.abre.liga] ?? '' })
     }
   }
-  return [...porClave].map(([clave, bloques]) => ({ clave, bloques, valor: semana.ligas[clave] ?? '' }))
+  return [...ligas.values()]
 }
 
 /**

@@ -41,13 +41,15 @@ Esto resuelve tres cosas:
 
 Modelo:
 
-- **Bloque:** día, hora de inicio y fin, color, emoji, nombre corto, detalle, y qué abre.
-- **Qué abre un bloque:** un *espacio*, una *liga*, las *comidas*, o nada.
-- **Espacio:** una hoja con contenido que ella edita. Tres tipos:
+- **Bloque:** día, hora de inicio y fin, de qué es (su categoría), emoji, nombre corto y detalle.
+- **Categoría ("de qué es"):** nombre, emoji, color, qué abre y la línea de qué toca cada día. Todos los bloques de una categoría llevan su color y abren lo mismo. Ella las cambia y agrega desde la app.
+- **Qué abre una categoría:** una *hoja*, una *liga*, las *comidas*, o nada.
+- **Hoja:** contenido que ella edita. Tres tipos:
   - `pendientes`: solo lista de pendientes.
   - `cliente`: pendientes + lista de contenidos por semana.
   - `ideas`: lista de ideas.
-- Varios bloques pueden abrir el mismo espacio (grabar, editar y propuesta de un mismo cliente abren la misma hoja).
+- Varios bloques pueden abrir la misma hoja (grabar, editar y propuesta de un mismo cliente son de la misma categoría).
+- El formato guardado es la `version` 2 (con categorías). La `version` 1 (con *espacios*, y el color y lo que abre en cada bloque) se sigue leyendo: se pasa sola a categorías sin perder nada, y lo escrito en cada hoja se queda donde estaba.
 
 ## Qué hace (primera versión)
 
@@ -89,7 +91,8 @@ Modelo:
 
 ### Sábado, domingo y el resumen de cada cosa
 - Sábado y domingo muestran su texto corto; al tocarlos, el largo.
-- El resumen por responsabilidad (por ejemplo "viernes mando la propuesta, martes grabo, miércoles edito") no es un botón. Va como una línea bajo el título de la hoja de cada espacio. En el primer mockup era un botón "por cada cosa" y ella no lo entendió.
+- El resumen por responsabilidad (por ejemplo "viernes mando la propuesta, martes grabo, miércoles edito") no es un botón. Va como una línea bajo el título de la hoja de cada categoría. En el primer mockup era un botón "por cada cosa" y ella no lo entendió.
+- Ella la cambia tocándola, igual que un pendiente: Enter o tocar fuera la guarda y Escape la deja como estaba. Si no tiene, invita a escribirla ("+ anota qué toca cada día…").
 
 ### Datos y respaldo
 - **Abre con su semana desde la primera vez, sin pegar nada.** Fer corre `node scripts/liga.mjs` en su compu: lee `privado/semana.json` y sus listas de `privado/CONTENIDO.md` y deja en `privado/liga-de-instalacion.txt` una liga de Flora con todo eso comprimido después de `?semana=`. Se la manda por WhatsApp; ella la abre en Safari y la agrega a inicio, y la app instalada abre ya con su semana y sus listas.
@@ -107,7 +110,12 @@ Modelo:
 - En ajustes, "editar mi semana": el horario entra en modo edición (dice "editando", con un botón "listo" para salir).
 - Tocar un bloque abre una hoja para cambiar nombre, emoji, de qué es, día, hora de inicio y de fin, y qué toca ahí; ahí también se borra (pide un segundo toque).
 - Tocar un hueco crea ahí un bloque nuevo de una hora (o menos, si no cabe).
-- Lo que abre cada bloque sale de "de qué es" (los tipos que hay en su semana: sus clientes, sus ligas, las comidas, "para mí"…). No se configura.
+- Lo que abre cada bloque y su color salen de "de qué es", su categoría. Ahí mismo, "+ nueva" crea una (y queda para ese bloque) y "editar" abre "mis categorías": tocar una deja cambiar su nombre, emoji, color y qué abre (pendientes, pendientes y contenidos, ideas, una liga o nada). Si abre una liga, ahí mismo se pega.
+- Hay diez colores: los de siempre y cuatro nuevos en la misma vibra (lavanda, cielo, durazno y menta). Una categoría nueva empieza con uno que todavía no use.
+- Las comidas cambian nombre, emoji y color, pero no lo que abren (son para la fase de comidas).
+- Una categoría se borra solo si ya no la usa ningún bloque, no es la única y su hoja no tiene nada anotado (pide un segundo toque). Así lo que escribió nunca se pierde. Si el nombre queda vacío o igual al de otra, lo dice y se queda el último que servía; lo demás que cambie (color, emoji…) sí se guarda.
+- Si el teléfono no deja guardar un cambio, lo dice ("no lo pude guardar: intenta otra vez.") y el siguiente cambio que sí se guarde lleva todo.
+- Las horas del día (8 am a 10 pm) no se cambian desde la app: con más horas los bloques quedarían más chicos que un dedo y la pantalla ya no cabría sin deslizar.
 - Si el nombre no cabe en el bloque o dos bloques se enciman, lo dice en una frase amable y no lo guarda: se queda lo último que sí quedaba bien.
 - Sábado y domingo: su texto corto y el largo.
 - Los cambios se guardan solos y entran al respaldo. Fuera del modo edición todo funciona igual.
@@ -126,7 +134,7 @@ Modelo:
 - No tiene IA adentro.
 - No guarda historial de meses pasados.
 - No reemplaza su planeador de contenido propio: ese vive aparte y aquí solo hay una liga.
-- El bloque de "lo que quedó pendiente" y el de arreglarse no abren nada.
+- De entrada, el bloque de "lo que quedó pendiente" y el de arreglarse no abren nada (ella lo puede cambiar con su categoría).
 
 ## Cómo sabemos que quedó bien
 
@@ -137,13 +145,14 @@ Pruebas automáticas (si fallan, no se publica):
 3. **Lo guardado sobrevive** a cerrar y volver a abrir.
 4. **Pegar datos malos no rompe nada:** si el texto pegado no sirve, lo dice en una frase y conserva lo que había.
 5. Ningún dato de `privado/` aparece en el código, las pruebas ni los ejemplos.
+6. **Su semana de antes se actualiza sola:** con su respaldo real (solo en la compu de Fer), cada bloque se queda con sus horas, sus textos, su color y lo que abre; lo de sus hojas queda idéntico y ninguna línea de "por cada cosa" se pierde.
 
 Pruebas a mano en su teléfono, antes de dársela:
 
-6. Instalada desde su liga, abre a pantalla completa y directo en su semana. Aquí se revisa en su pantalla real (iPhone 17 Pro, 402 × 874; al principio se asumió 440 × 956).
-7. Cada liga: abre o se quita.
-8. Agregar un pendiente toma menos de 5 segundos desde que toca el bloque.
-9. El respaldo copiado se puede pegar en WhatsApp y volver a pegar en la app.
+7. Instalada desde su liga, abre a pantalla completa y directo en su semana. Aquí se revisa en su pantalla real (iPhone 17 Pro, 402 × 874; al principio se asumió 440 × 956).
+8. Cada liga: abre o se quita.
+9. Agregar un pendiente toma menos de 5 segundos desde que toca el bloque.
+10. El respaldo copiado se puede pegar en WhatsApp y volver a pegar en la app.
 
 La prueba que cuenta, a las dos semanas de uso:
 
@@ -164,7 +173,8 @@ Cada fase se ve funcionando antes de pasar a la siguiente.
 4. **Lo demás de la pantalla.** Sábado y domingo, ligas.
 5. **Diseño fino, ícono, instalar y publicar.** Prueba en su teléfono con sus datos reales.
 6. **Su semana desde la primera vez y editarla desde la app.** Pedido por Fer el 27 nov 2026: la liga de instalación y el modo edición.
-7. **Comidas**, cuando ella mande su plan.
+7. **Sus categorías y la línea de cada hoja.** Pedido por ella el 17 dic 2026: cambiar el nombre y el color de sus categorías, agregar nuevas y editar la línea bajo el título de cada hoja. Fer pidió además que pueda cambiar cualquier cosa (colores, emojis, textos) para que vaya armando su rutina.
+8. **Comidas**, cuando ella mande su plan.
 
 ## Nombre e ícono
 

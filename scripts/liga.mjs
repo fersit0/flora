@@ -33,7 +33,11 @@ export function armarRespaldoInicial(carpeta) {
   const contenido = join(carpeta, 'CONTENIDO.md')
   if (existsSync(contenido)) {
     const listas = [...readFileSync(contenido, 'utf8').matchAll(/```\n([\s\S]*?)\n```/g)].map((m) => m[1])
-    for (const espacio of semana.espacios.filter((e) => e.tipo === 'cliente')) {
+    // Las hojas de cliente: en el formato de antes son espacios; en el de ahora, categorías
+    const clientes = semana.espacios
+      ? semana.espacios.filter((e) => e.tipo === 'cliente')
+      : semana.categorias.filter((c) => c.abre?.hoja === 'cliente')
+    for (const espacio of clientes) {
       const palabras = sencillo(espacio.nombre).split(/\s+/).filter((p) => p.length > 3)
       const lista = listas.find((l) => palabras.some((p) => sencillo(l.split('\n')[0]).includes(p)))
       if (lista) hojas[espacio.id] = { pendientes: [], contenidos: lista, ideas: [] }

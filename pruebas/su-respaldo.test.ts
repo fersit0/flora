@@ -18,7 +18,7 @@ describe.skipIf(!hayPrivado)('su respaldo real', () => {
     if (!semana.ok) return
 
     const listas = [...readFileSync(join(carpeta, 'CONTENIDO.md'), 'utf8').matchAll(/```\n([\s\S]*?)\n```/g)].map((m) => m[1])
-    const clientes = semana.semana.espacios.filter((e) => e.tipo === 'cliente')
+    const clientes = semana.semana.categorias.filter((c) => c.abre !== null && 'hoja' in c.abre && c.abre.hoja === 'cliente')
     expect(listas.length, 'no encontré sus listas').toBeGreaterThan(0)
     const hojas: Hojas = {}
     clientes.forEach((c, i) => {

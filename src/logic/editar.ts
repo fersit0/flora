@@ -1,18 +1,8 @@
 // Editar su semana desde la app: cambiar, agregar y borrar bloques, y el texto de sábado y domingo.
 // Todo son funciones que reciben la semana y regresan la nueva; guardar es aparte.
-// Lo que abre un bloque no se configura: sale de "de qué es".
+// El color y lo que abre un bloque salen de su categoría (ver categorias.ts).
 
-import { DIAS, type Abre, type Bloque, type Color, type Dia, type Semana, type TextoFinde } from './semana'
-
-/** "De qué es" un bloque: su color y lo que abre, con un nombre que ella reconoce */
-export interface Tipo {
-  clave: string
-  etiqueta: string
-  color: Color
-  abre: Abre
-  /** El emoji que trae un bloque nuevo de este tipo */
-  emoji: string
-}
+import { type Bloque, type Dia, type Semana, type TextoFinde } from './semana'
 
 /** Dónde está un bloque: su día y su lugar en ese día (ordenados por hora) */
 export interface Lugar {
@@ -25,53 +15,14 @@ export interface Cambio {
   nombre: string
   emoji: string
   detalle: string
-  tipo: string
+  /** El id de su categoría */
+  categoria: string
   dia: Dia
   de: number
   a: number
 }
 
 export type Resultado = { ok: true; semana: Semana; lugar: Lugar } | { ok: false; motivo: string }
-
-const NOMBRE_DE_COLOR: Partial<Record<Color, string>> = { papel: 'para mí', rayado: 'pendientes sueltos' }
-
-function claveDe(color: Color, abre: Abre): string {
-  if (!abre) return `nada:${color}`
-  if ('espacio' in abre) return `espacio:${abre.espacio}`
-  if ('liga' in abre) return `liga:${abre.liga}`
-  return `comida:${abre.comida}`
-}
-
-/** El tipo de un bloque */
-export function tipoDeBloque(bloque: Bloque): string {
-  return claveDe(bloque.color, bloque.abre)
-}
-
-/** Los tipos que hay en su semana, en el orden en que aparecen (y los espacios que ningún bloque usa) */
-export function tiposDeBloque(semana: Semana): Tipo[] {
-  const tipos = new Map<string, Tipo>()
-  const nombresDe = new Map<string, string[]>()
-  for (const dia of DIAS) {
-    for (const b of semana.dias[dia]) {
-      const clave = tipoDeBloque(b)
-      if (!tipos.has(clave)) tipos.set(clave, { clave, etiqueta: '', color: b.color, abre: b.abre, emoji: b.emoji })
-      const nombres = nombresDe.get(clave) ?? []
-      if (!nombres.includes(b.nombre)) nombres.push(b.nombre)
-      nombresDe.set(clave, nombres)
-    }
-  }
-  for (const e of semana.espacios) {
-    const clave = `espacio:${e.id}`
-    if (!tipos.has(clave)) tipos.set(clave, { clave, etiqueta: '', color: e.color, abre: { espacio: e.id }, emoji: e.emoji })
-  }
-  for (const t of tipos.values()) {
-    const espacio = t.abre && 'espacio' in t.abre ? semana.espacios.find((e) => e.id === (t.abre as { espacio: string }).espacio) : null
-    if (espacio) t.etiqueta = espacio.nombre
-    else if (t.abre && 'comida' in t.abre) t.etiqueta = t.abre.comida
-    else t.etiqueta = (!t.abre && NOMBRE_DE_COLOR[t.color]) || (nombresDe.get(t.clave) ?? []).join(' · ')
-  }
-  return [...tipos.values()]
-}
 
 /** Cómo se escribe una hora en el editor: 8, 8:30 … 12, 1, 1:30 (como en su horario) */
 export function horaTexto(h: number): string {
@@ -103,8 +54,7 @@ export function ponerBloque(semana: Semana, lugar: Lugar | null, cambio: Cambio)
   if (cambio.de < inicio || cambio.a > fin) {
     return { ok: false, motivo: `tu horario va de ${horaTexto(inicio)} a ${horaTexto(fin)}.` }
   }
-  const tipo = tiposDeBloque(semana).find((t) => t.clave === cambio.tipo)
-  if (!tipo) return { ok: false, motivo: 'escoge de qué es.' }
+  if (!semana.categorias.some((c) => c.id === cambio.categoria)) return { ok: false, motivo: 'escoge de qué es.' }
 
   const antes = lugar ? semana.dias[lugar.dia][lugar.indice] : null
   const otros = semana.dias[cambio.dia].filter((b) => b !== antes)
@@ -114,13 +64,12 @@ export function ponerBloque(semana: Semana, lugar: Lugar | null, cambio: Cambio)
   const bloque: Bloque = {
     de: cambio.de,
     a: cambio.a,
-    color: tipo.color,
+    categoria: cambio.categoria,
     emoji: cambio.emoji.trim(),
     nombre,
     // El nombre largo se queda si ella no cambió el nombre
     nombreLargo: antes && antes.nombre === nombre ? antes.nombreLargo : nombre,
     detalle: cambio.detalle.trim(),
-    abre: tipo.abre,
   }
   const dias = { ...semana.dias }
   if (lugar) dias[lugar.dia] = dias[lugar.dia].filter((b) => b !== antes)

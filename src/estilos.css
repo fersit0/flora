@@ -47,6 +47,15 @@
   --texto-pistache: #3c4619;
   --texto-rosa: #57152e;
   --texto-sol: #553c00;
+  /* Los colores que ella puede escoger para sus categorías nuevas, en la misma vibra tierna */
+  --lavanda: #c7b5e6;
+  --texto-lavanda: #3b2560;
+  --cielo: #afcfea;
+  --texto-cielo: #1a3854;
+  --durazno: #f3bc96;
+  --texto-durazno: #5a290b;
+  --menta: #b3ddc2;
+  --texto-menta: #1b472e;
 
   /* Transparencias */
   --vino-22: rgb(110 30 59 / 0.22);
@@ -336,6 +345,22 @@ a.bloque:active {
   background: var(--sol);
   color: var(--texto-sol);
 }
+.color-lavanda {
+  background: var(--lavanda);
+  color: var(--texto-lavanda);
+}
+.color-cielo {
+  background: var(--cielo);
+  color: var(--texto-cielo);
+}
+.color-durazno {
+  background: var(--durazno);
+  color: var(--texto-durazno);
+}
+.color-menta {
+  background: var(--menta);
+  color: var(--texto-menta);
+}
 /* "Para mí": papel con borde fino vino al 22% */
 .color-papel {
   background: var(--papel);
@@ -542,7 +567,9 @@ html.con-hoja:not(.instalada) .pantalla {
   .aviso-version span,
   .boton-listo,
   .hueco,
-  .opcion {
+  .opcion,
+  .muestra,
+  .fila {
     animation: none;
     transition: none;
   }
@@ -1056,6 +1083,131 @@ input.renglon-texto {
   border-color: transparent;
 }
 
+/* "+ nueva": crea una categoría para este bloque */
+.opcion-nueva {
+  border-style: dashed;
+  color: var(--olivo);
+}
+/* "editar", a la derecha de "de qué es", en la misma línea: el título flota a la izquierda
+   y el botón a la derecha; las opciones empiezan debajo de los dos */
+.editor-grupo.con-accion > legend {
+  float: left;
+}
+.editor-grupo-accion {
+  float: right;
+}
+.editor-grupo.con-accion > .opciones {
+  clear: both;
+}
+
+/* Los colores para escoger: una muestra redonda de 44 × 44 por color; la escogida lleva anillo vino */
+.colores {
+  display: grid;
+  grid-template-columns: repeat(5, 44px);
+  gap: 12px 16px;
+  padding: 4px;
+}
+.muestra {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.muestra:not(.color-papel, .color-rayado) {
+  border-color: transparent;
+}
+.muestra:active {
+  transform: scale(0.92);
+}
+.muestra[aria-pressed='true'] {
+  outline: 2.5px solid var(--vino);
+  outline-offset: 3px;
+}
+
+/* Mis categorías: una por renglón, con su color, su nombre y lo que abre */
+.lista-categorias {
+  margin-top: 8px;
+}
+.lista-categorias li {
+  border-bottom: 1px dotted var(--vino-22);
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--vino);
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 120ms ease-out;
+}
+.fila:active {
+  opacity: 0.6;
+}
+.fila-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fila-nombre {
+  font-size: var(--letra-renglon);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.fila-abre {
+  color: var(--olivo);
+  font-size: var(--letra-chica);
+  line-height: 1.3;
+}
+.lista-categorias-nueva {
+  margin-top: 14px;
+}
+
+/* La línea de la hoja, en su semana: se toca para cambiarla (se toca en 44 de alto) */
+.resumen-boton {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 -12px;
+  padding: 8px 0 12px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: text;
+}
+.resumen-campo {
+  display: block;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 2px solid var(--vino-40);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--vino);
+  font-family: inherit;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.resumen-campo::placeholder {
+  color: var(--olivo);
+  opacity: 1;
+}
+
 /* Sábado y domingo: el texto largo */
 .finde-largo {
   margin-top: 16px;
@@ -1078,4 +1230,8 @@ input.renglon-texto {
   display: block;
   margin: 5px 0 0;
   padding: 13px 0;
+}
+/* Una nota donde iría un enlace suelto ("borrar…"), a la misma altura */
+.nota-suelta {
+  margin-top: 18px;
 }

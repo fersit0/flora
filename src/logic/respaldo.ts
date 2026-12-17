@@ -3,12 +3,12 @@
 // una semana sola es un respaldo sin "hojas". Así se le puede instalar la app
 // ya con sus listas cargadas, pegando un solo texto.
 //
-//   { "version": 1, "horas": …, "espacios": …, "dias": …, "hojas": { "velas": {…} } }
+//   { "version": 2, "horas": …, "categorias": …, "dias": …, "hojas": { "velas": {…} } }
 
 import { leerDatosEspacio, type DatosEspacio } from './espacio'
 import { leerSemana, type Semana } from './semana'
 
-/** Lo que escribió en cada hoja, por id de espacio */
+/** Lo que escribió en cada hoja, por id de su categoría */
 export type Hojas = Record<string, DatosEspacio>
 
 export type LecturaDatos =

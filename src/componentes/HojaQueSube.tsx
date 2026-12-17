@@ -23,7 +23,7 @@ interface Props {
   titulo: ReactNode
   /** Junto al título (la pastilla con los días) */
   junto?: ReactNode
-  /** Abajo del título (la línea "por cada cosa") */
+  /** Abajo del título (el detalle del bloque y la línea de la hoja) */
   debajo?: ReactNode
   onCerrada: () => void
   /** Lo de adentro; recibe `cerrar` por si algo adentro tiene que cerrar la hoja */
@@ -94,10 +94,12 @@ export function HojaQueSube({ titulo, junto, debajo, onCerrada, children }: Prop
     Object.assign(t, { cuando: e.timeStamp, x: e.clientX, y: e.clientY, donde })
   }
 
-  // Jalar el asa hacia abajo
+  // Jalar el asa hacia abajo. Lo que se toca ahí (la línea de la hoja, que se edita) no jala:
+  // si no, el toque se lo quedaría el asa y nunca llegaría a ese botón o campo
   const arrastre = useRef<{ y: number; t: number; baja: number } | null>(null)
   function empezar(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0 || !hoja.current) return
+    if (e.target instanceof Element && e.target.closest('button, a, input, textarea, select')) return
     arrastre.current = { y: e.clientY, t: e.timeStamp, baja: 0 }
     e.currentTarget.setPointerCapture(e.pointerId)
     hoja.current.style.transition = 'none'

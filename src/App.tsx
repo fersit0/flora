@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { AvisoVersion } from './componentes/AvisoVersion'
 import { abrirGuardado } from './datos/guardado'
 import { contenidoDeEjemplo, semanaDeEjemplo } from './datos/ejemplo'
+import { cambiarResumen } from './logic/categorias'
 import { textoDeSemana } from './logic/editar'
 import { leerLiga } from './logic/liga'
 import { cambiarLiga, conservarLigas } from './logic/ligas'
@@ -141,16 +142,18 @@ export function App() {
   const guardado = suya ? suGuardado : guardadoDeEjemplo
 
   let hoja: ReactNode = null
-  if (abierta && 'espacio' in abierta) {
-    const espacio = semana.espacios.find((e) => e.id === abierta.espacio)
-    if (espacio) {
+  if (abierta && 'hoja' in abierta) {
+    const categoria = semana.categorias.find((c) => c.id === abierta.hoja)
+    if (categoria?.abre && 'hoja' in categoria.abre) {
       hoja = (
         <Hoja
-          key={espacio.id}
+          key={categoria.id}
           semana={semana}
-          espacio={espacio}
+          categoria={categoria}
+          tipo={categoria.abre.hoja}
           detalle={abierta.detalle}
           guardado={guardado}
+          onResumen={suya ? (texto) => void guardarSemana(cambiarResumen(semana, categoria.id, texto)) : undefined}
           onCerrada={alCerrar}
         />
       )
@@ -158,10 +161,19 @@ export function App() {
   } else if (abierta && 'finde' in abierta) {
     hoja = <Finde key={abierta.finde} dia={abierta.finde} texto={semana.finde[abierta.finde]} onCerrada={alCerrar} />
   } else if (abierta && 'editar' in abierta && suya) {
-    hoja = <EditarBloque semana={semana} lugar={abierta.editar} onGuardar={guardarSemana} onCerrada={alCerrar} />
+    hoja = (
+      <EditarBloque semana={semana} lugar={abierta.editar} onGuardar={guardarSemana} leerHoja={guardado.leer} onCerrada={alCerrar} />
+    )
   } else if (abierta && 'agregar' in abierta && suya) {
     hoja = (
-      <EditarBloque semana={semana} lugar={null} nuevo={abierta.agregar} onGuardar={guardarSemana} onCerrada={alCerrar} />
+      <EditarBloque
+        semana={semana}
+        lugar={null}
+        nuevo={abierta.agregar}
+        onGuardar={guardarSemana}
+        leerHoja={guardado.leer}
+        onCerrada={alCerrar}
+      />
     )
   } else if (abierta && 'editarFinde' in abierta && suya) {
     hoja = <EditarFinde semana={semana} dia={abierta.editarFinde} onGuardar={guardarSemana} onCerrada={alCerrar} />
