@@ -3,7 +3,7 @@
 // la nueva; guardar es aparte. El id de una categoría nunca cambia: lo que ella escribió en su
 // hoja se guarda con ese id, así que cambiar lo demás no mueve sus listas.
 
-import { direccionValida, type Abre, type Categoria, type Color, type Semana, type TipoHoja } from './semana'
+import { direccionValida, type Abre, type Categoria, type Color, type ColorNombrado, type Semana, type TipoHoja } from './semana'
 
 /** Las opciones de "qué abre": una de sus hojas, una liga o nada */
 export type QueAbre = TipoHoja | 'liga' | 'nada'
@@ -116,9 +116,12 @@ export function ponerLiga(semana: Semana, id: string, valor: string): ResultadoS
   return { ok: true, semana: { ...semana, ligas: { ...semana.ligas, [c.abre.liga]: limpio } } }
 }
 
-/** Para una categoría nueva: primero los colores nuevos, el primero que nadie usa todavía */
-const PARA_NUEVAS: Color[] = ['lavanda', 'cielo', 'durazno', 'menta', 'vino', 'rosa', 'pistache', 'sol']
+/** Para una categoría nueva: el primero que nadie usa todavía (primero los claros, luego los oscuros) */
+const PARA_NUEVAS: ColorNombrado[] = [
+  'lavanda', 'cielo', 'durazno', 'menta', 'lila', 'turquesa', 'coral', 'salvia', 'arena', 'rosa-fuerte',
+  'rosa', 'pistache', 'sol', 'vino', 'azul-noche', 'bosque', 'chocolate',
+]
 
-export function colorParaNueva(semana: Semana): Color {
+export function colorParaNueva(semana: Semana): ColorNombrado {
   return PARA_NUEVAS.find((color) => !semana.categorias.some((c) => c.color === color)) ?? PARA_NUEVAS[0]
 }

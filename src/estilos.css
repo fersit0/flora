@@ -56,6 +56,22 @@
   --texto-durazno: #5a290b;
   --menta: #b3ddc2;
   --texto-menta: #1b472e;
+  --rosa-fuerte: #e2639c;
+  --texto-rosa-fuerte: #2a0414;
+  --coral: #f4a595;
+  --texto-coral: #521a0f;
+  --arena: #e7d5b2;
+  --texto-arena: #4c3814;
+  --salvia: #bacaa7;
+  --texto-salvia: #2a381f;
+  --turquesa: #9dd7d0;
+  --texto-turquesa: #0d3f39;
+  --lila: #e1b6de;
+  --texto-lila: #4a1c47;
+  /* Los oscuros llevan letra marfil, como vino */
+  --azul-noche: #2e3f6b;
+  --chocolate: #6b4330;
+  --bosque: #2f5b45;
 
   /* Transparencias */
   --vino-22: rgb(110 30 59 / 0.22);
@@ -360,6 +376,52 @@ a.bloque:active {
 .color-menta {
   background: var(--menta);
   color: var(--texto-menta);
+}
+.color-rosa-fuerte {
+  background: var(--rosa-fuerte);
+  color: var(--texto-rosa-fuerte);
+}
+.color-coral {
+  background: var(--coral);
+  color: var(--texto-coral);
+}
+.color-arena {
+  background: var(--arena);
+  color: var(--texto-arena);
+}
+.color-salvia {
+  background: var(--salvia);
+  color: var(--texto-salvia);
+}
+.color-turquesa {
+  background: var(--turquesa);
+  color: var(--texto-turquesa);
+}
+.color-lila {
+  background: var(--lila);
+  color: var(--texto-lila);
+}
+.color-azul-noche {
+  background: var(--azul-noche);
+  color: var(--marfil);
+}
+.color-chocolate {
+  background: var(--chocolate);
+  color: var(--marfil);
+}
+.color-bosque {
+  background: var(--bosque);
+  color: var(--marfil);
+}
+/* Uno que ella escogió con la rueda: el fondo y su letra (calculada para que se lea, ver
+   logic/colores.ts) llegan en el estilo de cada bloque. Si es casi del color del fondo,
+   lleva la orilla fina de "para mí" para que se vea. */
+.color-libre {
+  background: var(--fondo-libre);
+  color: var(--letra-libre);
+}
+.color-libre-claro {
+  border-color: var(--vino-22);
 }
 /* "Para mí": papel con borde fino vino al 22% */
 .color-papel {
@@ -1079,7 +1141,7 @@ input.renglon-texto {
   border-style: solid;
   border-radius: 50%;
 }
-.punto:not(.color-papel, .color-rayado) {
+.punto:not(.color-papel, .color-rayado, .color-libre-claro) {
   border-color: transparent;
 }
 
@@ -1118,15 +1180,57 @@ input.renglon-texto {
   cursor: pointer;
   transition: transform 120ms ease-out;
 }
-.muestra:not(.color-papel, .color-rayado) {
+.muestra:not(.color-papel, .color-rayado, .color-libre-claro) {
   border-color: transparent;
 }
 .muestra:active {
   transform: scale(0.92);
 }
-.muestra[aria-pressed='true'] {
+.muestra[aria-pressed='true'],
+.muestra-rueda.elegida {
   outline: 2.5px solid var(--vino);
   outline-offset: 3px;
+}
+/* La rueda (cualquier color): gajos de la paleta, con orillas duras como el vichy. El selector de
+   colores del iPhone está encima, invisible, para que se toque toda la muestra. Con un color
+   escogido, ese color va en medio, con un aro papel. */
+.muestra-rueda {
+  position: relative;
+  display: block;
+  border-width: 0; /* así el selector de encima mide los 44 completos */
+  background: conic-gradient(
+    var(--rosa-fuerte) 0 45deg,
+    var(--coral) 45deg 90deg,
+    var(--sol) 90deg 135deg,
+    var(--pistache) 135deg 180deg,
+    var(--turquesa) 180deg 225deg,
+    var(--cielo) 225deg 270deg,
+    var(--lavanda) 270deg 315deg,
+    var(--lila) 315deg 360deg
+  );
+}
+.muestra-rueda input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.muestra-rueda:has(input:focus-visible) {
+  outline: 2px solid var(--vino);
+  outline-offset: 3px;
+}
+.rueda-centro {
+  position: absolute;
+  inset: 8px;
+  border: 2px solid var(--papel);
+  border-radius: 50%;
+  background: var(--fondo-libre);
+  pointer-events: none;
 }
 
 /* Mis categorías: una por renglón, con su color, su nombre y lo que abre */

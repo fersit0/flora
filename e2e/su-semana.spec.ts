@@ -26,9 +26,12 @@ test('su semana real se pega, cabe sin deslizar y ningún bloque corta su texto'
   await revisarQueCabe(page)
 })
 
-// Sus respaldos (del formato de antes): al actualizar la app, su semana se ve igual que antes
+/** "rgb(58, 123, 213)" para "#3a7bd5": así lo da el navegador */
+const rgbDe = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
+
+// Sus respaldos (del formato de antes o del de ahora): al actualizar la app, su semana se ve igual
 respaldos.forEach((archivo, n) => {
-  test(`su respaldo ${n + 1}: cada bloque con su color de antes, se lee y cabe sin deslizar`, async ({ page }) => {
+  test(`su respaldo ${n + 1}: cada bloque con su color, se lee y cabe sin deslizar`, async ({ page }) => {
     test.skip(test.info().project.name !== '440x956', 'con una vez basta: la medida es la de su teléfono')
     const texto = readFileSync(join(ruta, '..', archivo), 'utf8')
     await abrirConLiga(page, texto)
@@ -37,7 +40,11 @@ respaldos.forEach((archivo, n) => {
       const bloques = page.locator(`.columna[data-dia="${dia}"] .bloque`)
       await expect(bloques, `${dia}: cuántos bloques`).toHaveCount(crudo.dias[dia].length)
       for (const [i, b] of crudo.dias[dia].entries()) {
-        await expect(bloques.nth(i), `${dia}, bloque ${i + 1}: su color`).toHaveClass(new RegExp(`color-${b.color}`))
+        // En el formato de antes el color venía en el bloque; en el de ahora, en su categoría
+        const color: string = b.color ?? crudo.categorias.find((c: { id: string }) => c.id === b.categoria).color
+        const donde = `${dia}, bloque ${i + 1}: su color`
+        if (color.startsWith('#')) await expect(bloques.nth(i), donde).toHaveCSS('background-color', rgbDe(color))
+        else await expect(bloques.nth(i), donde).toHaveClass(new RegExp(`color-${color}(\\s|$)`))
       }
     }
     await revisarQueCabe(page)

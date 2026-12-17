@@ -1,5 +1,5 @@
 // Fase 7: sus categorías ("de qué es") se cambian y se agregan desde la app: nombre, emoji,
-// color (con cuatro colores nuevos) y qué abren. Y la línea de cada hoja se edita tocándola.
+// color (19 escogidos, o cualquiera con la rueda) y qué abren. Y la línea de cada hoja se edita tocándola.
 // "Su semana" aquí es la de ejemplo (inventada), como si fuera la suya.
 
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -67,7 +67,7 @@ test.describe('sus categorías', () => {
     await hoja.getByRole('textbox', { name: 'emoji' }).fill('🌙')
     await hoja.getByRole('button', { name: 'lavanda' }).click()
     await expect(hoja.getByRole('button', { name: 'lavanda' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(hoja.getByRole('button', { name: 'rosa' })).toHaveAttribute('aria-pressed', 'false')
+    await expect(hoja.getByRole('button', { name: 'rosa', exact: true })).toHaveAttribute('aria-pressed', 'false')
     await expect(hoja.getByRole('status')).toHaveText('')
     // Sus tres bloques cambian de color al momento, atrás de la hoja
     for (const [dia, nombre] of [
@@ -293,31 +293,111 @@ test.describe('sus categorías', () => {
     }
   })
 
-  test('con los cuatro colores nuevos, su semana se lee y cabe', async ({ page }) => {
+  test('con los colores nuevos, su semana se lee y cabe', async ({ page }) => {
     const hoja = await misCategorias(page)
-    for (const [nombre, color] of [
-      [/Agencia Nube/, 'lavanda'],
-      [/Velas Marea/, 'cielo'],
-      [/Café Lirio/, 'durazno'],
-      [/💡 ideas/, 'menta'],
-    ] as const) {
-      await tocar(hoja.getByRole('button', { name: nombre }))
-      await hoja.getByRole('button', { name: color }).click()
+    const cambios = [
+      [/Agencia Nube/, 'rosa fuerte', 'lun', 'Agencia'],
+      [/Velas Marea/, 'coral', 'lun', 'grabar Velas'],
+      [/Café Lirio/, 'arena', 'mar', 'Café Lirio'],
+      [/💡 ideas/, 'salvia', 'vie', 'anotar ideas'],
+      [/para mí/, 'turquesa', 'lun', 'caminar'],
+      [/^\W*comida/, 'lila', 'lun', 'comida'],
+      [/^\W*cena/, 'azul noche', 'lun', 'cena'],
+      [/^\W*desayuno/, 'chocolate', 'mar', 'desayuno'],
+      [/crear lo mío/, 'bosque', 'mar', 'crear lo mío'],
+    ] as const
+    for (const [categoria, color] of cambios) {
+      await tocar(hoja.getByRole('button', { name: categoria }))
+      await hoja.getByRole('button', { name: color, exact: true }).click()
       await tocar(hoja.getByRole('button', { name: 'listo' }))
     }
     await tocar(hoja.getByRole('button', { name: 'listo' }))
     await cerrarEditor(page)
     await terminarDeEditar(page)
-    for (const [dia, nombre, color] of [
-      ['lun', 'Agencia', 'lavanda'],
-      ['lun', 'grabar Velas', 'cielo'],
-      ['mar', 'Café Lirio', 'durazno'],
-      ['vie', 'anotar ideas', 'menta'],
-    ]) {
-      await expect(bloqueEn(page, dia, nombre).first()).toHaveClass(new RegExp(`color-${color}`))
+    for (const [, color, dia, nombre] of cambios) {
+      const clase = `color-${color.replace(' ', '-')}`
+      await expect(bloqueEn(page, dia, nombre).first(), nombre).toHaveClass(new RegExp(`${clase}(\\s|$)`))
     }
     await revisarQueSeLee(page)
     await revisarQueCabe(page)
+    await revisarQueNoHayRojo(page)
+  })
+
+  test('la rueda: cualquier color se ve al momento en sus bloques, se queda y entra en su respaldo', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    const hoja = await misCategorias(page)
+    await tocar(hoja.getByRole('button', { name: /Velas Marea/ }))
+    await expect(hoja.getByRole('group', { name: 'color' }).getByRole('button')).toHaveCount(19)
+    const rueda = hoja.getByLabel('otro color')
+    // Empieza desde el color que tiene (rosa), para ajustarlo de ahí
+    await expect(rueda).toHaveValue('#e7a3be')
+    await rueda.fill('#3a7bd5')
+    // Sus tres bloques cambian al momento, atrás de la hoja; la rueda queda escogida y ninguna muestra
+    for (const [dia, nombre] of [['lun', 'grabar Velas'], ['mié', 'editar Velas'], ['vie', 'entrega']]) {
+      await expect(bloqueEn(page, dia, nombre)).toHaveCSS('background-color', 'rgb(58, 123, 213)')
+    }
+    await expect(hoja.locator('.muestra-rueda')).toHaveClass(/elegida/)
+    await expect(hoja.locator('.muestra[aria-pressed="true"]')).toHaveCount(0)
+    for (const revisar of [revisarQueSeLee, revisarQueSeToca, revisarQueNoSeMueveDeLado]) {
+      await revisar(page)
+    }
+
+    // Se queda: al volver a abrir la app, su semana y su hoja siguen de ese color
+    await page.reload()
+    await page.locator('.bloque').first().waitFor()
+    await expect(bloqueEn(page, 'lun', 'grabar Velas')).toHaveCSS('background-color', 'rgb(58, 123, 213)')
+    await revisarQueSeLee(page)
+    const velas = await abrirHoja(page, 'grabar Velas')
+    await expect(velas.locator('.pastilla')).toHaveCSS('background-color', 'rgb(58, 123, 213)')
+    await revisarQueSeLee(page)
+    await page.keyboard.press('Escape')
+    await expect(velas).toBeHidden()
+
+    const ajustes = await abrirHoja(page, 'ajustes')
+    await ajustes.getByRole('button', { name: 'copiar respaldo' }).click()
+    await expect(ajustes.getByText('copiado ☆ pégalo en tu WhatsApp')).toBeVisible()
+    const respaldo = JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))
+    expect(respaldo.categorias).toContainEqual(expect.objectContaining({ id: 'velas', color: '#3a7bd5' }))
+  })
+
+  test('de la rueda se regresa a un color escogido con un toque', async ({ page }) => {
+    const hoja = await misCategorias(page)
+    await tocar(hoja.getByRole('button', { name: /Velas Marea/ }))
+    await hoja.getByLabel('otro color').fill('#3a7bd5')
+    await expect(bloqueEn(page, 'lun', 'grabar Velas')).toHaveClass(/color-libre/)
+    await hoja.getByRole('button', { name: 'lavanda' }).click()
+    await expect(bloqueEn(page, 'lun', 'grabar Velas')).toHaveClass(/color-lavanda/)
+    await expect(bloqueEn(page, 'lun', 'grabar Velas')).not.toHaveClass(/color-libre/)
+    await expect(hoja.getByRole('button', { name: 'lavanda' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(hoja.locator('.muestra-rueda')).not.toHaveClass(/elegida/)
+    // Y la rueda ahora empieza desde lavanda
+    await expect(hoja.getByLabel('otro color')).toHaveValue('#c7b5e6')
+  })
+
+  test('sobre cualquier color de la rueda su semana se lee, y uno casi blanco lleva orilla', async ({ page }) => {
+    const hoja = await misCategorias(page)
+    // Los más difíciles: gris de en medio, rojo puro, blanco, casi negro y amarillo puro
+    for (const [categoria, color] of [
+      [/Agencia Nube/, '#808080'],
+      [/Velas Marea/, '#ff0000'],
+      [/Café Lirio/, '#ffffff'],
+      [/💡 ideas/, '#101010'],
+      [/para mí/, '#ffff00'],
+    ] as const) {
+      await tocar(hoja.getByRole('button', { name: categoria }))
+      await hoja.getByLabel('otro color').fill(color)
+      await tocar(hoja.getByRole('button', { name: 'listo' }))
+    }
+    await tocar(hoja.getByRole('button', { name: 'listo' }))
+    await cerrarEditor(page)
+    await terminarDeEditar(page)
+    const blanco = bloqueEn(page, 'mar', 'Café Lirio')
+    await expect(blanco).toHaveClass(/color-libre-claro/)
+    await expect(blanco).toHaveCSS('border-top-color', 'rgba(110, 30, 59, 0.22)')
+    await expect(bloqueEn(page, 'lun', 'Agencia').first()).not.toHaveClass(/color-libre-claro/)
+    await revisarQueSeLee(page)
+    await revisarQueCabe(page)
+    // El rojo lo escogió ella: es suyo, no un aviso de la app
     await revisarQueNoHayRojo(page)
   })
 

@@ -5,6 +5,7 @@
 // "editar" enseña todas, para cambiar su nombre, emoji, color y qué abren.
 
 import { useEffect, useRef, useState } from 'react'
+import { conColor } from '../componentes/conColor'
 import { HojaQueSube } from '../componentes/HojaQueSube'
 import { cabeEnElBloque } from '../componentes/medirBloque'
 import { nuevoId } from '../componentes/useEspacio'
@@ -256,7 +257,7 @@ export function EditarBloque({ semana, lugar: lugarInicial, nuevo, onGuardar, le
                       aria-pressed={cambio.categoria === c.id}
                       onClick={() => cambiar({ categoria: c.id })}
                     >
-                      <span className={`punto color-${c.color}`} aria-hidden="true" />
+                      <span {...conColor(c.color, 'punto')} aria-hidden="true" />
                       {c.nombre}
                     </button>
                   ))}

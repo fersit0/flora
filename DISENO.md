@@ -27,20 +27,32 @@ Definidos como variables en un solo archivo CSS.
 | `--cielo` | `#AFCFEA` | para sus categorías nuevas |
 | `--durazno` | `#F3BC96` | para sus categorías nuevas |
 | `--menta` | `#B3DDC2` | para sus categorías nuevas |
+| `--rosa-fuerte` | `#E2639C` | para sus categorías |
+| `--coral` | `#F4A595` | para sus categorías |
+| `--arena` | `#E7D5B2` | para sus categorías |
+| `--salvia` | `#BACAA7` | para sus categorías |
+| `--turquesa` | `#9DD7D0` | para sus categorías |
+| `--lila` | `#E1B6DE` | para sus categorías |
+| `--azul-noche` | `#2E3F6B` | para sus categorías |
+| `--chocolate` | `#6B4330` | para sus categorías |
+| `--bosque` | `#2F5B45` | para sus categorías |
 
 Texto sobre cada color (ya revisado que se lee):
 
 - sobre pistache `#3C4619`, sobre rosa `#57152E`, sobre sol `#553C00`, sobre vino `--marfil`, sobre papel `--vino`.
 - sobre lavanda `#3B2560`, sobre cielo `#1A3854`, sobre durazno `#5A290B`, sobre menta `#1B472E` (todos pasan de 6.9 de contraste).
+- sobre coral `#521A0F`, sobre arena `#4C3814`, sobre salvia `#2A381F`, sobre turquesa `#0D3F39`, sobre lila `#4A1C47` (todos pasan de 7); sobre rosa fuerte `#2A0414` (5.8: en ese rosa, ni el negro pasa de 6.5); sobre azul noche, chocolate y bosque `--marfil` (pasan de 7).
+- sobre un color de la rueda, la letra se calcula sola (`src/logic/colores.ts`): un tono muy oscuro del mismo color, que baja hasta que se lee muy bien, o marfil si el fondo es oscuro. Siempre pasa de 4.5, sobre cualquier color.
 
 Reglas:
 
 - Cada color significa una responsabilidad. No se usa un color de responsabilidad para adornar.
 - El color es de la categoría ("de qué es"), no de cada bloque: ella lo escoge y todos sus bloques lo llevan.
+- Puede escoger uno de los 19 de la paleta o cualquier otro con la rueda. Si el de la rueda es casi igual al fondo de la app, sus bloques llevan el borde fino de "para mí" para que se vean.
 - Los bloques "para mí" son papel con un borde fino vino al 22%.
 - El bloque de pendientes sueltos es transparente con borde y rayas diagonales muy suaves.
-- Sin rojo de error, sin verde de éxito. Lo hecho se ve con el círculo relleno vino y el texto tachado a media opacidad.
-- Sin sombras grises. Sin degradados.
+- Sin rojo de error, sin verde de éxito. Lo hecho se ve con el círculo relleno vino y el texto tachado a media opacidad. El rojo nunca lo pone la app; si ella lo escoge con la rueda para una categoría, es suyo.
+- Sin sombras grises. Sin degradados: lo único con varios colores son dibujos de orillas duras (el vichy de la franja, las rayas de pendientes sueltos y los gajos de la rueda).
 
 ## Letras
 
@@ -137,7 +149,7 @@ Nombres cortos: máximo dos renglones de unos 10 caracteres. Si un nombre no cab
 - En la hoja de un bloque, a la derecha de "de qué es" va "editar" en olivo, y al final de las opciones "+ nueva" con orilla punteada.
 - Todo pasa en la misma hoja, sin abrir otra: "editar" cambia lo de adentro a "mis categorías" y "listo" regresa a donde estaba.
 - "mis categorías": un renglón por categoría con su punto de color, su emoji y nombre, y abajo en olivo lo que abre ("abre pendientes", "abre una liga", "no abre nada", "una comida"). Al final, "+ nueva".
-- Una categoría: emoji y nombre en un renglón, "color" con las diez muestras redondas de 44 px (la escogida lleva un anillo vino), "qué abre" como opciones redondas y, si abre una liga, el campo para pegarla. "borrar esta categoría" solo aparece si ningún bloque la usa y su hoja está vacía, y pide un segundo toque ("toca otra vez para borrarla"). Si su hoja tiene algo, en su lugar va una nota en olivo: "su hoja tiene cosas anotadas, por eso no se borra."
+- Una categoría: emoji y nombre en un renglón, "color" con las 19 muestras redondas de 44 px, por familias (rosas, amarillos, verdes, azules, oscuros, papel y rayado), y al final la rueda: gajos con colores de la paleta que abren el selector de colores del iPhone, desde el color que tiene. Con un color de la rueda, ese color va en medio, con un aro papel. La escogida (muestra o rueda) lleva un anillo vino. Luego "qué abre" como opciones redondas y, si abre una liga, el campo para pegarla. "borrar esta categoría" solo aparece si ningún bloque la usa y su hoja está vacía, y pide un segundo toque ("toca otra vez para borrarla"). Si su hoja tiene algo, en su lugar va una nota en olivo: "su hoja tiene cosas anotadas, por eso no se borra."
 - Cada cambio se guarda solo y se ve al momento en el horario, atrás de la hoja. Si el nombre no sirve, una frase debajo, en vino: "ponle un nombre.", "ya tienes una que se llama «Café Lirio»." Si el teléfono no dejó guardar: "no lo pude guardar: intenta otra vez."
 
 ## Voz de los textos

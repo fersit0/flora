@@ -95,10 +95,14 @@ export async function revisarQueCabe(page: Page) {
   expect(cortados, 'hay textos cortados').toEqual([])
 }
 
-/** Regla 5: nada regaña. Ningún texto, fondo ni borde rojo en lo que se ve. */
+/**
+ * Regla 5: nada regaña. Ningún texto, fondo ni borde rojo en lo que se ve.
+ * Los colores que ella escoge con la rueda son suyos (aunque sea rojo): esos no cuentan.
+ */
 export async function revisarQueNoHayRojo(page: Page) {
   const rojos = await page.$$eval('*', (els) =>
     els
+      .filter((e) => !e.closest('.color-libre, .rueda-centro'))
       .map((e) => getComputedStyle(e))
       .flatMap((s) => [s.color, s.backgroundColor, s.borderTopColor])
       .filter((c) => {

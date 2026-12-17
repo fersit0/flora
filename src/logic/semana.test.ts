@@ -235,6 +235,7 @@ describe('pegar datos malos no rompe nada', () => {
     ['dos categorías con el mismo id', (d) => (d.categorias[1].id = 'tejido')],
     ['una categoría sin id', (d) => (d.categorias[0].id = '')],
     ['una categoría de un color que no existe', (d) => (d.categorias[0].color = 'azul')],
+    ['una categoría con un color de la rueda a medias', (d) => (d.categorias[0].color = '#12345')],
     ['una categoría que abre una hoja que no existe', (d) => (d.categorias[0].abre = { hoja: 'agenda' })],
     ['una categoría que no es objeto', (d) => (d.categorias[0] = 'tejido')],
   ]
@@ -249,6 +250,24 @@ describe('pegar datos malos no rompe nada', () => {
 
   it.each(['', 'hola', '{', '[]', 'null', '42', '"texto"'])('rechaza texto que no es una semana: %j', (texto) => {
     expect(leerSemana(texto).ok).toBe(false)
+  })
+})
+
+describe('un color de la rueda (cualquiera que ella escoja)', () => {
+  it('se lee, en minúsculas, y se vuelve a guardar igual', () => {
+    const d = nueva()
+    d.categorias[0].color = '#3A7BD5'
+    const s = lee(JSON.stringify(d))
+    expect(s.categorias[0].color).toBe('#3a7bd5')
+    expect(lee(textoDeSemana(s))).toEqual(s)
+  })
+
+  it('los escogidos nuevos también se leen', () => {
+    const d = nueva()
+    d.categorias[0].color = 'azul-noche'
+    d.categorias[1].color = 'rosa-fuerte'
+    const s = lee(JSON.stringify(d))
+    expect(s.categorias.slice(0, 2).map((c) => c.color)).toEqual(['azul-noche', 'rosa-fuerte'])
   })
 })
 

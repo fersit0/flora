@@ -4,6 +4,7 @@
 // domingo se tocan para cambiarlos, y "listo" regresa a la semana de siempre.
 
 import type { CSSProperties } from 'react'
+import { conColor } from '../componentes/conColor'
 import { Sol } from '../componentes/Sol'
 import { useAhora } from '../componentes/useAhora'
 import { horaTexto, huecos, type Lugar } from '../logic/editar'
@@ -179,8 +180,9 @@ interface PropsBloque {
 
 function BloqueHorario({ bloque, categoria, liga, inicio, fin, onAbrir, onEditar }: PropsBloque) {
   const { arriba, alto } = posicion(bloque.de, bloque.a, inicio, fin)
-  const estilo = { '--arriba': `${arriba}%`, '--alto': `${alto}%` } as CSSProperties
-  const clase = `bloque color-${categoria?.color ?? 'papel'}`
+  const color = conColor(categoria?.color ?? 'papel', 'bloque')
+  const estilo = { '--arriba': `${arriba}%`, '--alto': `${alto}%`, ...color.style } as CSSProperties
+  const clase = color.className
   const contenido = (
     <>
       {bloque.emoji && <span className="emoji">{bloque.emoji}</span>}

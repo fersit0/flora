@@ -111,7 +111,7 @@ Modelo:
 - Tocar un bloque abre una hoja para cambiar nombre, emoji, de qué es, día, hora de inicio y de fin, y qué toca ahí; ahí también se borra (pide un segundo toque).
 - Tocar un hueco crea ahí un bloque nuevo de una hora (o menos, si no cabe).
 - Lo que abre cada bloque y su color salen de "de qué es", su categoría. Ahí mismo, "+ nueva" crea una (y queda para ese bloque) y "editar" abre "mis categorías": tocar una deja cambiar su nombre, emoji, color y qué abre (pendientes, pendientes y contenidos, ideas, una liga o nada). Si abre una liga, ahí mismo se pega.
-- Hay diez colores: los de siempre y cuatro nuevos en la misma vibra (lavanda, cielo, durazno y menta). Una categoría nueva empieza con uno que todavía no use.
+- Hay 19 colores escogidos en la misma vibra (los de siempre, lavanda, cielo, durazno, menta, rosa fuerte, coral, arena, salvia, turquesa, lila, azul noche, chocolate y bosque) y, al final, la rueda: abre el selector de colores del iPhone para escoger cualquier otro, desde el color que ya tiene. Con un color de la rueda, la letra de sus bloques se calcula sola para que siempre se lea. Una categoría nueva empieza con uno de los escogidos que todavía no use.
 - Las comidas cambian nombre, emoji y color, pero no lo que abren (son para la fase de comidas).
 - Una categoría se borra solo si ya no la usa ningún bloque, no es la única y su hoja no tiene nada anotado (pide un segundo toque). Así lo que escribió nunca se pierde. Si el nombre queda vacío o igual al de otra, lo dice y se queda el último que servía; lo demás que cambie (color, emoji…) sí se guarda.
 - Si el teléfono no deja guardar un cambio, lo dice ("no lo pude guardar: intenta otra vez.") y el siguiente cambio que sí se guarde lleva todo.
@@ -153,6 +153,7 @@ Pruebas a mano en su teléfono, antes de dársela:
 8. Cada liga: abre o se quita.
 9. Agregar un pendiente toma menos de 5 segundos desde que toca el bloque.
 10. El respaldo copiado se puede pegar en WhatsApp y volver a pegar en la app.
+11. En sus categorías, la rueda abre el selector de colores del iPhone, el color que escoge se ve en sus bloques y se queda al volver a abrir la app.
 
 La prueba que cuenta, a las dos semanas de uso:
 
@@ -173,7 +174,7 @@ Cada fase se ve funcionando antes de pasar a la siguiente.
 4. **Lo demás de la pantalla.** Sábado y domingo, ligas.
 5. **Diseño fino, ícono, instalar y publicar.** Prueba en su teléfono con sus datos reales.
 6. **Su semana desde la primera vez y editarla desde la app.** Pedido por Fer el 27 nov 2026: la liga de instalación y el modo edición.
-7. **Sus categorías y la línea de cada hoja.** Pedido por ella el 17 dic 2026: cambiar el nombre y el color de sus categorías, agregar nuevas y editar la línea bajo el título de cada hoja. Fer pidió además que pueda cambiar cualquier cosa (colores, emojis, textos) para que vaya armando su rutina.
+7. **Sus categorías y la línea de cada hoja.** Pedido por ella el 17 dic 2026: cambiar el nombre y el color de sus categorías, agregar nuevas y editar la línea bajo el título de cada hoja. Fer pidió además que pueda cambiar cualquier cosa (colores, emojis, textos) para que vaya armando su rutina, y después más colores en su vibra y una rueda para escoger cualquiera.
 8. **Comidas**, cuando ella mande su plan.
 
 ## Nombre e ícono

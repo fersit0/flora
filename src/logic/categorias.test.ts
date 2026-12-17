@@ -177,6 +177,20 @@ describe('la liga de una categoría', () => {
   })
 })
 
+describe('un color de la rueda', () => {
+  it('una categoría se puede cambiar a cualquier color, y se guarda', () => {
+    const s = ok(cambiarCategoria(semana, 'velas', { color: '#3a7bd5' }))
+    expect(categoriaDe(s, 'velas')?.color).toBe('#3a7bd5')
+    seGuarda(s)
+  })
+
+  it('una nueva puede empezar con uno', () => {
+    const s = ok(agregarCategoria(semana, { ...TEJIDO, color: '#ffb3c7' }, 'tejido-2'))
+    expect(s.categorias.at(-1)?.color).toBe('#ffb3c7')
+    seGuarda(s)
+  })
+})
+
 describe('el color de una categoría nueva', () => {
   it('el primero de los nuevos que nadie usa todavía', () => {
     expect(colorParaNueva(semana)).toBe('lavanda')

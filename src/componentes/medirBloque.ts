@@ -3,6 +3,7 @@
 // y que ninguna palabra se parta en dos renglones (lo mismo que revisan las pruebas).
 
 import type { Color, Dia } from '../logic/semana'
+import { conColor } from './conColor'
 
 interface Medida {
   dia: Dia
@@ -28,7 +29,7 @@ export function cabeEnElBloque({ dia, de, a, emoji, nombre, color, horas }: Medi
   const entre = parseFloat(raiz.getPropertyValue('--entre-bloques')) || 0
 
   const prueba = document.createElement('div')
-  prueba.className = `bloque color-${color}`
+  prueba.className = conColor(color, 'bloque').className
   prueba.style.cssText = `top:0;height:${(a - de) * hora - entre}px;visibility:hidden`
   const parte = (clase: string, texto: string) => {
     const span = document.createElement('span')

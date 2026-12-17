@@ -6,7 +6,10 @@
 
 import { useEffect, useState } from 'react'
 import { CampoLiga } from '../componentes/CampoLiga'
+import { conColor } from '../componentes/conColor'
+import { RuedaDeColor } from '../componentes/RuedaDeColor'
 import { OPCIONES_QUE_ABRE, queAbre, usosDeCategoria, type DatosCategoria, type QueAbre } from '../logic/categorias'
+import { nombreDeColor } from '../logic/colores'
 import type { DatosEspacio } from '../logic/espacio'
 import { COLORES, type Categoria, type Color, type Semana } from '../logic/semana'
 
@@ -36,7 +39,7 @@ export function ListaCategorias({ semana, aviso, onAbrir, onNueva, onListo }: Pr
         {semana.categorias.map((c) => (
           <li key={c.id}>
             <button type="button" className="fila" onClick={() => onAbrir(c.id)}>
-              <span className={`punto color-${c.color}`} aria-hidden="true" />
+              <span {...conColor(c.color, 'punto')} aria-hidden="true" />
               <span className="fila-textos">
                 <span className="fila-nombre">{c.emoji ? `${c.emoji} ${c.nombre}` : c.nombre}</span>
                 <span className="fila-abre">{textoDeQueAbre(c)}</span>
@@ -154,11 +157,12 @@ export function EditarCategoria(props: PropsCategoria) {
               key={color}
               type="button"
               className={`muestra color-${color}`}
-              aria-label={color}
+              aria-label={nombreDeColor(color)}
               aria-pressed={datos.color === color}
               onClick={() => cambiar({ color })}
             />
           ))}
+          <RuedaDeColor color={datos.color} onCambiar={(color) => cambiar({ color })} />
         </div>
       </fieldset>
 

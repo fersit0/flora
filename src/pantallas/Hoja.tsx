@@ -2,6 +2,7 @@
 // toca, el detalle del bloque que tocó y su línea ("lunes grabo, miércoles edito"), que en su
 // semana se toca para cambiarla; adentro, sus pendientes, su lista de contenidos o sus ideas.
 
+import { conColor } from '../componentes/conColor'
 import { Contenidos } from '../componentes/Contenidos'
 import { HojaQueSube } from '../componentes/HojaQueSube'
 import { Ideas } from '../componentes/Ideas'
@@ -38,7 +39,7 @@ export function Hoja({ semana, categoria, tipo, detalle, guardado, onResumen, on
           {categoria.nombre}
         </>
       }
-      junto={dias.length > 0 && <span className={`pastilla color-${categoria.color}`}>{dias.join(' · ')}</span>}
+      junto={dias.length > 0 && <span {...conColor(categoria.color, 'pastilla')}>{dias.join(' · ')}</span>}
       debajo={
         <>
           {detalle && <p className="hoja-detalle">{detalle}</p>}

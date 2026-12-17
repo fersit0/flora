@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { contraste, MARFIL } from './logic/colores'
 import { COLORES } from './logic/semana'
 
 const css = readFileSync(join(import.meta.dirname, 'estilos.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
@@ -31,18 +32,20 @@ describe('un solo sistema de diseño', () => {
     expect(fuera.match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/gi) ?? []).toEqual([])
   })
 
-  it('sin degradados: solo los cuadros vichy de la franja y las rayas del bloque de pendientes sueltos', () => {
+  it('sin degradados: solo los cuadros vichy de la franja, las rayas del bloque de pendientes sueltos y los gajos de la rueda', () => {
     const conDegradado = reglas(fuera)
       .filter(([, decl]) => decl.includes('gradient('))
       .flatMap(([sel]) => sel)
-    expect(conDegradado.sort()).toEqual(['.color-rayado', '.franja'])
+    expect(conDegradado.sort()).toEqual(['.color-rayado', '.franja', '.muestra-rueda'])
     // Y son dibujos de orillas duras, no colores que se funden: cada color empieza
     // justo donde acaba el anterior ("rosa 50%, transparente 50%")
-    for (const [, cuerpo] of fuera.matchAll(/linear-gradient\(((?:[^()]|\([^()]*\))*)\)/g)) {
+    const dibujos = [...fuera.matchAll(/(?:linear|conic)-gradient\(((?:[^()]|\([^()]*\))*)\)/g)]
+    expect(dibujos.length).toBe(4)
+    for (const [, cuerpo] of dibujos) {
       const paradas = cuerpo
         .split(/,(?![^(]*\))/)
         .map((p) => p.trim())
-        .filter((p) => !/deg$|^to /.test(p))
+        .filter((p) => !/^-?[\d.]+deg$|^to |^from /.test(p))
         .map((p) => p.replace(/var\([^)]*\)|transparent/, '').trim().split(/\s+/))
       for (let i = 1; i < paradas.length; i++) {
         expect(paradas[i][0], cuerpo).toBe(paradas[i - 1].at(-1))
@@ -54,15 +57,6 @@ describe('un solo sistema de diseño', () => {
 describe('los colores de sus categorías', () => {
   /** El valor de una variable de color de :root */
   const valor = (nombre: string) => raiz.match(new RegExp(`--${nombre}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1]
-  const luz = (hex: string) => {
-    const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
-  }
-  const contraste = (a: string, b: string) => {
-    const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m)
-    return (x + 0.05) / (y + 0.05)
-  }
 
   it('cada color que ella puede escoger tiene su clase, con fondo y letra', () => {
     for (const color of COLORES) {
@@ -73,11 +67,19 @@ describe('los colores de sus categorías', () => {
     }
   })
 
-  it('la letra sobre cada color de bloque se lee (contraste de 4.5 o más)', () => {
-    for (const color of ['rosa', 'pistache', 'sol', 'lavanda', 'cielo', 'durazno', 'menta']) {
-      expect(contraste(valor(color)!, valor(`texto-${color}`)!), color).toBeGreaterThanOrEqual(4.5)
+  it('la letra sobre cada color se lee (contraste de 4.5 o más), leída de su clase', () => {
+    for (const color of COLORES.filter((c) => c !== 'rayado')) {
+      const [, decl] = reglas(fuera).find(([sel]) => sel.length === 1 && sel[0] === `.color-${color}`)!
+      const fondo = decl.match(/background:\s*var\(--([\w-]+)\)/)?.[1]
+      const letra = decl.match(/(?:^|;|\s)color:\s*var\(--([\w-]+)\)/)?.[1]
+      expect(fondo && valor(fondo), `${color}: su fondo`).toBeTruthy()
+      expect(letra && valor(letra), `${color}: su letra`).toBeTruthy()
+      expect(contraste(valor(fondo!)!, valor(letra!)!), color).toBeGreaterThanOrEqual(4.5)
     }
-    expect(contraste(valor('vino')!, valor('marfil')!)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('el marfil de los colores de la rueda es el mismo de la app', () => {
+    expect(valor('marfil')).toBe(MARFIL)
   })
 })
 

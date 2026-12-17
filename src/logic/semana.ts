@@ -14,9 +14,21 @@ import { categoriasDeAntes, type AbreDeAntes, type BloqueDeAntes, type EspacioDe
 export const DIAS = ['lun', 'mar', 'mié', 'jue', 'vie'] as const
 export type Dia = (typeof DIAS)[number]
 
-/** Los colores que puede tener una categoría: cada uno tiene su clase color-… en estilos.css */
-export const COLORES = ['vino', 'rosa', 'pistache', 'sol', 'lavanda', 'cielo', 'durazno', 'menta', 'papel', 'rayado'] as const
-export type Color = (typeof COLORES)[number]
+/**
+ * Los colores escogidos que puede tener una categoría: cada uno tiene su clase color-… en
+ * estilos.css. Van por familias (rosas, amarillos, verdes, azules, oscuros), en el orden en que
+ * se enseñan para escoger.
+ */
+export const COLORES = [
+  'rosa', 'rosa-fuerte', 'coral', 'durazno', 'sol',
+  'arena', 'pistache', 'salvia', 'menta', 'turquesa',
+  'cielo', 'lavanda', 'lila', 'vino', 'azul-noche',
+  'chocolate', 'bosque', 'papel', 'rayado',
+] as const
+export type ColorNombrado = (typeof COLORES)[number]
+/** Uno que ella escogió con la rueda: #rrggbb, en minúsculas */
+export type ColorLibre = `#${string}`
+export type Color = ColorNombrado | ColorLibre
 
 /** Las hojas que puede abrir una categoría */
 export const TIPOS_HOJA = ['pendientes', 'cliente', 'ideas'] as const
@@ -118,8 +130,9 @@ function numero(x: unknown, donde: string): number {
 }
 
 function color(x: unknown, donde: string): Color {
-  if (!COLORES.includes(x as Color)) falla(`el color de ${donde} no existe`)
-  return x as Color
+  if (typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x)) return x.toLowerCase() as ColorLibre
+  if (!COLORES.includes(x as ColorNombrado)) falla(`el color de ${donde} no existe`)
+  return x as ColorNombrado
 }
 
 function validar(datos: unknown): Semana {
